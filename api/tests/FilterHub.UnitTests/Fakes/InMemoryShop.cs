@@ -1,16 +1,20 @@
 using FilterHub.Application.Abstractions;
 using FilterHub.Application.Catalogue;
 using FilterHub.Application.Common;
+using FilterHub.Application.Orders;
+using FilterHub.Application.Settings;
 using FilterHub.Domain.Entities;
 
 namespace FilterHub.UnitTests.Fakes;
 
 /// <summary>In-memory stand-ins for the shop repositories. List queries are SQL and are covered by integration tests.</summary>
-public sealed class InMemoryShop : ICategoryRepository, IProductRepository, IBannerRepository, IUnitOfWork
+public sealed class InMemoryShop : ICategoryRepository, IProductRepository, IBannerRepository, IOrderRepository, ISettingRepository, IUnitOfWork
 {
     public List<Category> Categories { get; } = [];
     public List<Product> Products { get; } = [];
     public List<Banner> Banners { get; } = [];
+    public List<Order> Orders { get; } = [];
+    public Dictionary<string, string> Settings { get; } = [];
     public HashSet<int> OrderedProductIds { get; } = [];
     public int SaveCount { get; private set; }
 
@@ -68,6 +72,51 @@ public sealed class InMemoryShop : ICategoryRepository, IProductRepository, IBan
     }
 
     void IProductRepository.Remove(Product product) => Products.Remove(product);
+
+    Task<IReadOnlyList<Product>> IProductRepository.ListByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Product>>([.. Products.Where(p => ids.Contains(p.Id))]);
+
+    Task<bool> IProductRepository.TryTakeStockAsync(int id, int quantity, CancellationToken ct)
+    {
+        var product = Products.Single(p => p.Id == id);
+        if (product.Stock < quantity)
+        {
+            return Task.FromResult(false);
+        }
+
+        product.Stock -= quantity;
+        return Task.FromResult(true);
+    }
+
+    Task IProductRepository.ReturnStockAsync(int id, int quantity, CancellationToken ct)
+    {
+        Products.Single(p => p.Id == id).Stock += quantity;
+        return Task.CompletedTask;
+    }
+
+    Task<string?> IOrderRepository.LockLastNumberAsync(string prefix, CancellationToken ct) =>
+        Task.FromResult(Orders.Select(o => o.Number).Where(n => n.StartsWith(prefix, StringComparison.Ordinal)).Max());
+
+    Task<Order?> IOrderRepository.GetByIdAsync(int id, CancellationToken ct) => Task.FromResult(Orders.Find(o => o.Id == id));
+
+    Task<PagedResult<OrderDto>> IOrderRepository.SearchAsync(OrderListQuery query, CancellationToken ct) => throw new NotSupportedException();
+
+    void IOrderRepository.Add(Order order)
+    {
+        order.Id = Orders.Count + 1;
+        Orders.Add(order);
+    }
+
+    Task<string?> ISettingRepository.GetAsync(string key, CancellationToken ct) => Task.FromResult(Settings.GetValueOrDefault(key));
+
+    Task ISettingRepository.SetAsync(string key, string value, CancellationToken ct)
+    {
+        Settings[key] = value;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>No rollback here; that a failed order changes nothing is proven against SQL Server.</summary>
+    Task<T> IUnitOfWork.InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken ct) => work(ct);
 
     Task<IReadOnlyList<BannerDto>> IBannerRepository.ListActiveAsync(DateTimeOffset now, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<BannerDto>>([.. Banners.Where(b => b.IsActive(now)).Select(BannerDto.From)]);

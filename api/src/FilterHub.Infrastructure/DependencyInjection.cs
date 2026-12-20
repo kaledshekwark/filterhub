@@ -1,6 +1,8 @@
 using FilterHub.Application.Abstractions;
 using FilterHub.Application.Catalogue;
 using FilterHub.Application.Media;
+using FilterHub.Application.Orders;
+using FilterHub.Application.Settings;
 using FilterHub.Infrastructure.Media;
 using FilterHub.Infrastructure.Persistence;
 using FilterHub.Infrastructure.Persistence.Repositories;
@@ -27,6 +29,8 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IBannerRepository, BannerRepository>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<ISettingRepository, SettingRepository>();
         services.AddSingleton<IMediaStorage, FileSystemMediaStorage>();
         services.AddScoped<DevelopmentSeeder>();
         return services;

@@ -95,6 +95,18 @@ public class ProductRepository(AppDbContext db) : IProductRepository
 
     public Task<bool> HasOrdersAsync(int id, CancellationToken ct) => db.OrderItems.AnyAsync(i => i.ProductId == id, ct);
 
+    public async Task<IReadOnlyList<Product>> ListByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct) =>
+        await db.Products.AsNoTracking().Where(p => ids.Contains(p.Id)).ToListAsync(ct);
+
+    // One UPDATE checks and lowers the stock. Reading it first and writing it back later would let two
+    // customers buy the last item.
+    public async Task<bool> TryTakeStockAsync(int id, int quantity, CancellationToken ct) =>
+        await db.Products.Where(p => p.Id == id && p.IsActive && p.Stock >= quantity)
+            .ExecuteUpdateAsync(u => u.SetProperty(p => p.Stock, p => p.Stock - quantity), ct) == 1;
+
+    public Task ReturnStockAsync(int id, int quantity, CancellationToken ct) =>
+        db.Products.Where(p => p.Id == id).ExecuteUpdateAsync(u => u.SetProperty(p => p.Stock, p => p.Stock + quantity), ct);
+
     public void Add(Product product) => db.Products.Add(product);
 
     public void Remove(Product product) => db.Products.Remove(product);

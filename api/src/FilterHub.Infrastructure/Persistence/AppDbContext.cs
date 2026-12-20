@@ -27,6 +27,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
     }
 
+    // The connection retries transient errors, and EF only allows that when the whole transaction can be repeated.
+    Task<T> IUnitOfWork.InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken ct) =>
+        Database.CreateExecutionStrategy().ExecuteAsync(async token =>
+        {
+            ChangeTracker.Clear(); // forget what a failed attempt left behind
+            await using var transaction = await Database.BeginTransactionAsync(token);
+            var result = await work(token);
+            await transaction.CommitAsync(token);
+            return result;
+        }, ct);
+
     async Task IUnitOfWork.SaveChangesAsync(CancellationToken ct)
     {
         try

@@ -17,4 +17,9 @@ public class Order
     public DateTimeOffset CreatedAt { get; set; }
 
     public List<OrderItem> Items { get; set; } = [];
+
+    /// <summary>New, Confirmed, Delivered in that order; Cancelled is possible until delivery. Delivered and Cancelled are final.</summary>
+    public bool CanMoveTo(OrderStatus next) => (Status, next) is
+        (OrderStatus.New, OrderStatus.Confirmed or OrderStatus.Cancelled) or
+        (OrderStatus.Confirmed, OrderStatus.Delivered or OrderStatus.Cancelled);
 }

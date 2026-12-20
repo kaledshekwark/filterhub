@@ -40,6 +40,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+    options.AddDocumentTransformer<HealthDocumentTransformer>();
     options.AddOperationTransformer<AuthorizeOperationTransformer>();
     options.AddOperationTransformer<CamelCaseQueryTransformer>();
     options.AddOperationTransformer<FileUploadTransformer>();

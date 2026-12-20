@@ -27,6 +27,10 @@ public static class AdminRoutes
         ("PUT", "api/admin/banners/{id}", Access.AdminOrEditor),
         ("DELETE", "api/admin/banners/{id}", Access.AdminOrEditor),
         ("POST", "api/admin/media", Access.AdminOrEditor),
+        ("GET", "api/admin/orders", Access.AdminOrEditor),
+        ("PATCH", "api/admin/orders/{id}/status", Access.AdminOrEditor),
+        ("GET", "api/admin/settings", Access.AdminOnly),
+        ("PUT", "api/admin/settings", Access.AdminOnly),
     ];
 
     public static TheoryData<string, string> Every() => Data(_ => true);

@@ -163,6 +163,13 @@ public interface IProductRepository
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
     Task<bool> SlugExistsAsync(string slug, int exceptId, CancellationToken ct);
     Task<bool> HasOrdersAsync(int id, CancellationToken ct);
+
+    /// <summary>The products with these ids, untracked and without images.</summary>
+    Task<IReadOnlyList<Product>> ListByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct);
+
+    /// <summary>Lowers the stock at once, in the database. Returns false, and changes nothing, when there is not enough.</summary>
+    Task<bool> TryTakeStockAsync(int id, int quantity, CancellationToken ct);
+    Task ReturnStockAsync(int id, int quantity, CancellationToken ct);
     void Add(Product product);
     void Remove(Product product);
 }
