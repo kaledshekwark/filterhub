@@ -32,6 +32,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string ConnectionString { get; }
 
+    /// <summary>Uploads go to a temporary folder that is deleted after the run.</summary>
+    public string MediaPath { get; } = Path.Combine(Path.GetTempPath(), $"filterhub-tests-{Guid.NewGuid():N}");
+
     /// <summary>High by default so ordinary tests never hit the login limiter.</summary>
     protected virtual int LoginPermitLimit => 10_000;
 
@@ -40,6 +43,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:FilterHub", ConnectionString);
         builder.UseSetting("Jwt:SigningKey", SigningKey);
+        builder.UseSetting("Media:RootPath", MediaPath);
         builder.UseSetting("RateLimiting:Login:PermitLimit", LoginPermitLimit.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
@@ -58,6 +62,17 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             TablesToIgnore = ["__EFMigrationsHistory"],
             WithReseed = true,
         });
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        if (Directory.Exists(MediaPath))
+        {
+            Directory.Delete(MediaPath, recursive: true);
+        }
+
+        GC.SuppressFinalize(this);
     }
 
     public async Task ResetDatabaseAsync()

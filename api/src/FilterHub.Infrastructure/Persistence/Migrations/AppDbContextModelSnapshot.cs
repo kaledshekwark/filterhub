@@ -282,6 +282,12 @@ namespace FilterHub.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CategoryId", "IsActive");
 
+                    b.HasIndex("CreatedAt", "Id")
+                        .IsDescending()
+                        .HasFilter("[IsActive] = 1");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CreatedAt", "Id"), new[] { "CategoryId", "NameAr", "NameEn", "Slug", "Price", "OfferPrice", "OfferEndsAt", "Stock" });
+
                     b.ToTable("Products", t =>
                         {
                             t.HasCheckConstraint("CK_Products_OfferPrice", "[OfferPrice] IS NULL OR [OfferPrice] >= 0");
@@ -319,7 +325,9 @@ namespace FilterHub.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductId");
+                    b.HasIndex("ProductId", "SortOrder");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("ProductId", "SortOrder"), new[] { "Url", "Width", "Height" });
 
                     b.ToTable("ProductImages");
                 });

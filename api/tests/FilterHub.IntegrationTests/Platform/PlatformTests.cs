@@ -39,6 +39,9 @@ public class PlatformTests(ApiFactory factory) : IntegrationTest(factory)
         paths.GetProperty("/api/admin/users").GetProperty("get").TryGetProperty("security", out _).ShouldBeTrue();
         paths.GetProperty("/api/auth/login").GetProperty("post").TryGetProperty("security", out _).ShouldBeFalse();
 
+        paths.GetProperty("/api/admin/media").GetProperty("post").GetProperty("requestBody").GetProperty("content")
+            .EnumerateObject().ShouldHaveSingleItem().Name.ShouldBe("multipart/form-data");
+
         var schemas = root.GetProperty("components").GetProperty("schemas");
         foreach (var schema in new[] { "LoginRequest", "AuthResponse", "UserDto", "CreateUserRequest", "UpdateUserRequest", "ProblemDetails" })
         {

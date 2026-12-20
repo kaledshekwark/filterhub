@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FilterHub.Api.Validation;
 
@@ -16,6 +17,9 @@ public sealed class FluentValidationFilter : IAsyncActionFilter
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         var services = context.HttpContext.RequestServices;
+
+        // A fresh dictionary: context.ModelState already holds query parameters as "PageSize" and would keep that casing.
+        var errors = new ModelStateDictionary();
         foreach (var argument in context.ActionArguments.Values)
         {
             if (argument is null)
@@ -32,18 +36,22 @@ public sealed class FluentValidationFilter : IAsyncActionFilter
             var result = await validator.ValidateAsync(new ValidationContext<object>(argument), context.HttpContext.RequestAborted);
             foreach (var error in result.Errors)
             {
-                context.ModelState.AddModelError(JsonNamingPolicy.CamelCase.ConvertName(error.PropertyName), error.ErrorMessage);
+                errors.AddModelError(ToJsonPath(error.PropertyName), error.ErrorMessage);
             }
         }
 
-        if (!context.ModelState.IsValid)
+        if (!errors.IsValid)
         {
             var factory = services.GetRequiredService<ProblemDetailsFactory>();
-            var problem = factory.CreateValidationProblemDetails(context.HttpContext, context.ModelState);
+            var problem = factory.CreateValidationProblemDetails(context.HttpContext, errors);
             context.Result = new ObjectResult(problem) { StatusCode = problem.Status };
             return;
         }
 
         await next();
     }
+
+    /// <summary>"Items[0].ProductId" becomes "items[0].productId", the path the client sent.</summary>
+    private static string ToJsonPath(string propertyPath) =>
+        string.Join('.', propertyPath.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName));
 }

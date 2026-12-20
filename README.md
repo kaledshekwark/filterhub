@@ -50,6 +50,15 @@ cd web; npm install; npm run dev
 Demo accounts (development only): `admin@filterhub.local` (Admin) and `editor@filterhub.local` (Editor),
 with the passwords you set in user-secrets.
 
+To change those passwords later, stop the API, set new values (8+ characters, with a letter and a digit), then
+run the reset command. It also clears a lockout and signs out old sessions.
+
+```powershell
+dotnet user-secrets set "Seed:AdminPassword" '<new password>' --project api/src/FilterHub.Api
+dotnet user-secrets set "Seed:EditorPassword" '<new password>' --project api/src/FilterHub.Api
+dotnet run --project api/src/FilterHub.Api -- reset-dev-passwords
+```
+
 ## Security highlights
 
 - JWT access tokens (15 min) + rotating refresh tokens (7 days) stored only as SHA-256 hashes, in an

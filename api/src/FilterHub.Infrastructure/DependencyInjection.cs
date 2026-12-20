@@ -1,4 +1,7 @@
 using FilterHub.Application.Abstractions;
+using FilterHub.Application.Catalogue;
+using FilterHub.Application.Media;
+using FilterHub.Infrastructure.Media;
 using FilterHub.Infrastructure.Persistence;
 using FilterHub.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +24,10 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IBannerRepository, BannerRepository>();
+        services.AddSingleton<IMediaStorage, FileSystemMediaStorage>();
         services.AddScoped<DevelopmentSeeder>();
         return services;
     }

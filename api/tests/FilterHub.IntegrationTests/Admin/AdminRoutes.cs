@@ -14,23 +14,31 @@ public static class AdminRoutes
         ("GET", "api/admin/users/{id}", Access.AdminOnly),
         ("POST", "api/admin/users", Access.AdminOnly),
         ("PATCH", "api/admin/users/{id}", Access.AdminOnly),
+        ("GET", "api/admin/products", Access.AdminOrEditor),
+        ("GET", "api/admin/products/{id}", Access.AdminOrEditor),
+        ("POST", "api/admin/products", Access.AdminOrEditor),
+        ("PUT", "api/admin/products/{id}", Access.AdminOrEditor),
+        ("DELETE", "api/admin/products/{id}", Access.AdminOrEditor),
+        ("POST", "api/admin/categories", Access.AdminOrEditor),
+        ("PUT", "api/admin/categories/{id}", Access.AdminOrEditor),
+        ("DELETE", "api/admin/categories/{id}", Access.AdminOrEditor),
+        ("GET", "api/admin/banners", Access.AdminOrEditor),
+        ("POST", "api/admin/banners", Access.AdminOrEditor),
+        ("PUT", "api/admin/banners/{id}", Access.AdminOrEditor),
+        ("DELETE", "api/admin/banners/{id}", Access.AdminOrEditor),
+        ("POST", "api/admin/media", Access.AdminOrEditor),
     ];
 
-    public static TheoryData<string, string> Every()
+    public static TheoryData<string, string> Every() => Data(_ => true);
+
+    public static TheoryData<string, string> AdminOnly() => Data(a => a == Access.AdminOnly);
+
+    public static TheoryData<string, string> AdminOrEditor() => Data(a => a == Access.AdminOrEditor);
+
+    private static TheoryData<string, string> Data(Func<Access, bool> include)
     {
         var data = new TheoryData<string, string>();
-        foreach (var route in All)
-        {
-            data.Add(route.Method, route.Template);
-        }
-
-        return data;
-    }
-
-    public static TheoryData<string, string> AdminOnly()
-    {
-        var data = new TheoryData<string, string>();
-        foreach (var route in All.Where(r => r.Access == Access.AdminOnly))
+        foreach (var route in All.Where(r => include(r.Access)))
         {
             data.Add(route.Method, route.Template);
         }

@@ -63,4 +63,17 @@ public class AdminRouteCoverageTests(ApiFactory factory) : IntegrationTest(facto
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
+    [Theory]
+    [MemberData(nameof(AdminRoutes.AdminOrEditor), MemberType = typeof(AdminRoutes))]
+    public async Task Editors_are_let_through_on_shared_routes(string method, string template)
+    {
+        var client = await ClientForAsync(UserRole.Editor);
+
+        var response = await client.SendAsync(Request(method, template), Ct);
+
+        // The empty body or missing row may still be refused, but not for lack of rights, and never with a crash.
+        response.StatusCode.ShouldNotBe(HttpStatusCode.Unauthorized);
+        response.StatusCode.ShouldNotBe(HttpStatusCode.Forbidden);
+        ((int)response.StatusCode).ShouldBeLessThan(500);
+    }
 }

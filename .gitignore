@@ -500,3 +500,6 @@ test-results/
 
 # Uploaded media (Phase 2)
 api/src/FilterHub.Api/wwwroot/uploads/
+
+# Uploaded and seeded images
+/api/src/FilterHub.Api/storage/

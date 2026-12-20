@@ -1,4 +1,5 @@
 using FilterHub.Application.Auth;
+using FilterHub.Application.Catalogue;
 using FilterHub.Application.Users;
 using FilterHub.Domain.Entities;
 using FluentValidation;
@@ -15,6 +16,9 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IBannerService, BannerService>();
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         return services;
     }

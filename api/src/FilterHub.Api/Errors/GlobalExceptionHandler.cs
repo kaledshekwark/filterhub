@@ -16,6 +16,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
         var (status, title) = exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
+            InvalidInputException => (StatusCodes.Status400BadRequest, "Invalid input"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             InvalidCredentialsException => (StatusCodes.Status401Unauthorized, "Invalid credentials"),
             InvalidRefreshTokenException => (StatusCodes.Status401Unauthorized, "Invalid refresh token"),

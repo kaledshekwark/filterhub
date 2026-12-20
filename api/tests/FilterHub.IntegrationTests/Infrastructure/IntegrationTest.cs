@@ -57,6 +57,18 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
         return user;
     }
 
+    /// <summary>Saves rows directly, for tests that need data but do not test how it is created.</summary>
+    protected async Task SaveAsync(params object[] entities)
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.AddRange(entities);
+        await db.SaveChangesAsync(Ct);
+    }
+
+    protected static async Task<T> ReadAsync<T>(HttpResponseMessage response) =>
+        (await response.Content.ReadFromJsonAsync<T>(Json.Options, Ct))!;
+
     protected static async Task<AuthResponse> LoginAsync(HttpClient client, string email, string password = Password)
     {
         var response = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(email, password), Ct);
