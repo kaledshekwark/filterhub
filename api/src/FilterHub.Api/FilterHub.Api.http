@@ -1,0 +1,19 @@
+@host = http://localhost:5217
+
+GET {{host}}/health
+
+###
+
+# Uses the demo admin from user-secrets (Seed:AdminPassword).
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@filterhub.local", "password": "{{$dotenv ADMIN_PASSWORD}}" }
+
+###
+
+GET {{host}}/api/admin/users
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###

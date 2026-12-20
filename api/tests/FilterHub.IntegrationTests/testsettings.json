@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "FilterHubTests": "Server=localhost;Database=FilterHub_Tests;Trusted_Connection=True;TrustServerCertificate=True"
+  }
+}

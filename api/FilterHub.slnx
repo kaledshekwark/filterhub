@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FilterHub.Api/FilterHub.Api.csproj" />
+    <Project Path="src/FilterHub.Application/FilterHub.Application.csproj" />
+    <Project Path="src/FilterHub.Domain/FilterHub.Domain.csproj" />
+    <Project Path="src/FilterHub.Infrastructure/FilterHub.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FilterHub.IntegrationTests/FilterHub.IntegrationTests.csproj" />
+    <Project Path="tests/FilterHub.UnitTests/FilterHub.UnitTests.csproj" />
+  </Folder>
+</Solution>
