@@ -16,3 +16,6 @@ public sealed class AccountLockedException(DateTimeOffset lockedUntil)
 }
 
 public sealed class InvalidRefreshTokenException() : AppException("The refresh token is missing, expired or revoked.");
+
+/// <summary>The request is well formed but its content cannot be accepted (400).</summary>
+public sealed class InvalidInputException(string message) : AppException(message);

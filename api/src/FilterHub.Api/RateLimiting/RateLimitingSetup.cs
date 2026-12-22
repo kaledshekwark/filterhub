@@ -10,6 +10,7 @@ public sealed class RateLimitingOptions
     public const string SectionName = "RateLimiting";
 
     public FixedWindow Login { get; set; } = new();
+    public FixedWindow Orders { get; set; } = new();
 
     public sealed class FixedWindow
     {
@@ -21,6 +22,7 @@ public sealed class RateLimitingOptions
 public static class RateLimitingSetup
 {
     public const string LoginPolicy = "login";
+    public const string OrdersPolicy = "orders";
 
     public static IServiceCollection AddAppRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
@@ -50,20 +52,23 @@ public static class RateLimitingSetup
             };
 
             // One bucket per client IP. Behind a reverse proxy this needs the forwarded-headers middleware (Phase 4).
-            options.AddPolicy(LoginPolicy, http =>
-            {
-                var login = http.RequestServices.GetRequiredService<IOptions<RateLimitingOptions>>().Value.Login;
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = login.PermitLimit,
-                        Window = TimeSpan.FromSeconds(login.WindowSeconds),
-                        QueueLimit = 0,
-                    });
-            });
+            options.AddPolicy(LoginPolicy, http => PerClient(http, o => o.Login));
+            options.AddPolicy(OrdersPolicy, http => PerClient(http, o => o.Orders));
         });
 
         return services;
+    }
+
+    private static RateLimitPartition<string> PerClient(HttpContext http, Func<RateLimitingOptions, RateLimitingOptions.FixedWindow> select)
+    {
+        var limit = select(http.RequestServices.GetRequiredService<IOptions<RateLimitingOptions>>().Value);
+        return RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = limit.PermitLimit,
+                Window = TimeSpan.FromSeconds(limit.WindowSeconds),
+                QueueLimit = 0,
+            });
     }
 }

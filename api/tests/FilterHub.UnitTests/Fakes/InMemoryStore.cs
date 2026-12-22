@@ -44,6 +44,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IU
         Tokens.Add(token);
     }
 
+    Task<T> IUnitOfWork.InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken ct) => work(ct);
+
     Task IUnitOfWork.SaveChangesAsync(CancellationToken ct)
     {
         SaveCount++;

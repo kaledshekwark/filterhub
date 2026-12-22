@@ -31,7 +31,9 @@ public class PlatformTests(ApiFactory factory) : IntegrationTest(factory)
         root.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer").GetProperty("scheme").GetString().ShouldBe("bearer");
 
         var paths = root.GetProperty("paths");
-        foreach (var path in new[] { "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/api/admin/users", "/api/admin/users/{id}" })
+        foreach (var path in new[] { "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/api/admin/users", "/api/admin/users/{id}",
+            "/api/products", "/api/products/{slug}", "/api/categories", "/api/banners/active", "/api/orders", "/api/admin/products", "/api/admin/categories",
+            "/api/admin/banners", "/api/admin/media", "/api/admin/orders", "/api/admin/orders/{id}/status", "/api/admin/settings", "/health" })
         {
             paths.TryGetProperty(path, out _).ShouldBeTrue($"missing path {path}");
         }
@@ -39,8 +41,16 @@ public class PlatformTests(ApiFactory factory) : IntegrationTest(factory)
         paths.GetProperty("/api/admin/users").GetProperty("get").TryGetProperty("security", out _).ShouldBeTrue();
         paths.GetProperty("/api/auth/login").GetProperty("post").TryGetProperty("security", out _).ShouldBeFalse();
 
+        paths.GetProperty("/api/admin/media").GetProperty("post").GetProperty("requestBody").GetProperty("content")
+            .EnumerateObject().ShouldHaveSingleItem().Name.ShouldBe("multipart/form-data");
+
+        paths.GetProperty("/api/products").GetProperty("get").GetProperty("parameters").EnumerateArray()
+            .Select(p => p.GetProperty("name").GetString())
+            .ShouldBe(["q", "categorySlug", "minPrice", "maxPrice", "sort", "lang", "page", "pageSize"], ignoreOrder: true);
+
         var schemas = root.GetProperty("components").GetProperty("schemas");
-        foreach (var schema in new[] { "LoginRequest", "AuthResponse", "UserDto", "CreateUserRequest", "UpdateUserRequest", "ProblemDetails" })
+        foreach (var schema in new[] { "LoginRequest", "AuthResponse", "UserDto", "CreateUserRequest", "UpdateUserRequest", "ProblemDetails", "ProductRequest", "ProductDetailsDto", "CategoryDto", "BannerDto",
+            "StoredImage", "CreateOrderRequest", "OrderCreatedDto", "OrderDto", "UpdateOrderStatusRequest", "SettingsDto" })
         {
             schemas.TryGetProperty(schema, out _).ShouldBeTrue($"missing schema {schema}");
         }

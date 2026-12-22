@@ -33,9 +33,9 @@ with order history, output caching for the product list, simple order statistics
 | OrderItems | OrderId, ProductId, ProductName, Quantity, UnitPrice | OrderId |
 | Settings | Key, Value | Key unique |
 
-- Money columns: `decimal(18,2)`.
+- Money columns: `decimal(18,2)`. Currency: Syrian pound (SYP, shown as "ل.س" in Arabic).
 - Order status enum: New, Confirmed, Delivered, Cancelled (stored as string).
-- Order number: human-readable and unique, e.g. `AQ-20261220-0001`.
+- Order number: human-readable and unique, e.g. `FH-20261220-0001`.
 - Seed (idempotent, dev only): 1 Admin, 1 Editor, 5 categories, about 5,000 demo products for performance tests,
   setting `WhatsAppNumber`. Demo credentials documented in README; passwords come from configuration.
 

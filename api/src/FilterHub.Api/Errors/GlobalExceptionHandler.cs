@@ -1,4 +1,5 @@
 using FilterHub.Application.Common;
+using FilterHub.Application.Orders;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,8 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
         var (status, title) = exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
+            InvalidInputException => (StatusCodes.Status400BadRequest, "Invalid input"),
+            OrderRejectedException => (StatusCodes.Status409Conflict, "Order rejected"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             InvalidCredentialsException => (StatusCodes.Status401Unauthorized, "Invalid credentials"),
             InvalidRefreshTokenException => (StatusCodes.Status401Unauthorized, "Invalid refresh token"),
@@ -36,17 +39,23 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
             httpContext.Response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        var problem = new ProblemDetails
+        {
+            Status = status,
+            Title = title,
+            Detail = exception is AppException ? exception.Message : null,
+        };
+        if (exception is OrderRejectedException rejected)
+        {
+            problem.Extensions["lines"] = rejected.Lines;
+        }
+
         httpContext.Response.StatusCode = status;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                Detail = exception is AppException ? exception.Message : null,
-            },
+            ProblemDetails = problem,
         });
     }
 }

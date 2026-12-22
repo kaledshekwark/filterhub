@@ -24,7 +24,8 @@ public class Product
 
     public List<ProductImage> Images { get; set; } = [];
 
+    public bool HasActiveOffer(DateTimeOffset now) => OfferPrice is not null && OfferEndsAt > now;
+
     /// <summary>The price a customer pays right now: the offer price while the offer runs, otherwise the list price.</summary>
-    public decimal CurrentPrice(DateTimeOffset now) =>
-        OfferPrice is { } offer && OfferEndsAt is { } ends && ends > now ? offer : Price;
+    public decimal CurrentPrice(DateTimeOffset now) => HasActiveOffer(now) ? OfferPrice!.Value : Price;
 }

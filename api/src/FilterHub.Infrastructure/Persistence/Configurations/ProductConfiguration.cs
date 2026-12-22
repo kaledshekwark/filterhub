@@ -21,6 +21,13 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.HasIndex(p => p.Slug).IsUnique();
         builder.HasIndex(p => new { p.CategoryId, p.IsActive });
+
+        // The public list: active products, already in "newest" order, with every column the cards, search and price
+        // filters need. Queries read this narrow index instead of full rows with descriptions and specifications.
+        builder.HasIndex(p => new { p.CreatedAt, p.Id }).IsDescending()
+            .HasFilter("[IsActive] = 1")
+            .IncludeProperties(p => new { p.CategoryId, p.NameAr, p.NameEn, p.Slug, p.Price, p.OfferPrice, p.OfferEndsAt, p.Stock });
+
         builder.HasIndex(p => p.NameAr);
         builder.HasIndex(p => p.NameEn);
 
