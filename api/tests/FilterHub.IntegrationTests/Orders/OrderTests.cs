@@ -51,7 +51,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
         var created = await ReadAsync<OrderCreatedDto>(response);
         created.Total.ShouldBe(160.50m);
-        created.Number.ShouldMatch("^AQ-[0-9]{8}-0001$");
+        created.Number.ShouldMatch("^FH-[0-9]{8}-0001$");
         created.WhatsAppUrl!.ShouldStartWith("https://wa.me/12025550123?text=");
         Uri.UnescapeDataString(created.WhatsAppUrl!).ShouldContain("- Product offer × 2 = 60.50");
 

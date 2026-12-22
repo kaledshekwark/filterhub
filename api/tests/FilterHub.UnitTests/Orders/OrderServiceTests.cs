@@ -42,7 +42,7 @@ public class OrderServiceTests
         var result = await _sut.CreateAsync(Request(new(2, 1), new(1, 3)), Ct);
 
         result.Total.ShouldBe(131.49m);
-        result.Number.ShouldBe("AQ-20261220-0001");
+        result.Number.ShouldBe("FH-20261220-0001");
         var order = _shop.Orders.ShouldHaveSingleItem();
         order.ShouldSatisfyAllConditions(
             o => o.CustomerName.ShouldBe("Sara"), o => o.Notes.ShouldBeNull(),
@@ -87,8 +87,8 @@ public class OrderServiceTests
             numbers.Add((await _sut.CreateAsync(Request(new OrderLineRequest(1, 1)), Ct)).Number);
         }
 
-        numbers.ShouldBe(["AQ-20261220-0001", "AQ-20261220-0002", "AQ-20261221-0001"]);
-        OrderNumbers.Next("AQ-20261220-", "AQ-20261220-9999").ShouldBe("AQ-20261220-10000");
+        numbers.ShouldBe(["FH-20261220-0001", "FH-20261220-0002", "FH-20261221-0001"]);
+        OrderNumbers.Next("FH-20261220-", "FH-20261220-9999").ShouldBe("FH-20261220-10000");
     }
 
     [Fact]
@@ -102,8 +102,8 @@ public class OrderServiceTests
         english.WhatsAppUrl!.ShouldStartWith("https://wa.me/12025550123?text=");
         new Uri(english.WhatsAppUrl!).Query.Count(c => c is '&' or '?').ShouldBe(1); // the customer's & and ? are encoded
         Uri.UnescapeDataString(english.WhatsAppUrl!.Split("text=")[1]).ShouldBe(
-            "New order from FilterHub\nAQ-20261220-0001\n\n- Filter 1 × 2 = 20.00\nTotal: 20.00\n\nName: Sara\nPhone: +1 202-555-0100\nAddress: Street 1\nNotes: Call & ring?");
-        Uri.UnescapeDataString(arabic.WhatsAppUrl!).ShouldContain("- فلتر 1 × 1 = 10.00\nالإجمالي: 10.00");
+            "New order from FilterHub\nFH-20261220-0001\n\n- Filter 1 × 2 = 20.00 SYP\nTotal: 20.00 SYP\n\nName: Sara\nPhone: +1 202-555-0100\nAddress: Street 1\nNotes: Call & ring?");
+        Uri.UnescapeDataString(arabic.WhatsAppUrl!).ShouldContain("- فلتر 1 × 1 = 10.00 ل.س\nالإجمالي: 10.00 ل.س");
         _shop.Orders[1].Items[0].ProductName.ShouldBe("فلتر 1");
     }
 
